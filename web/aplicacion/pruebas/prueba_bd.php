@@ -21,7 +21,8 @@ $barraUbicacion = [
 
 $usuario = getenv("MYSQL_USER"); //cogemos del .env la variable de entorno MYSQL_USER
 $contrasenia = getenv("MYSQL_PASSWORD");
-$servidor = "localhost:3307";
+$servidor = "host.docker.internal:3307";
+//$servidor = "localhost:3307";
 $basedatos = getenv("MYSQL_DATABASE");
 
 //Sintaxis procedimental 
@@ -43,14 +44,15 @@ $consulta = mysqli_query($bd, "SELECT * FROM personas");
 $fila = mysqli_fetch_assoc($consulta);
 
 
-
+// Cerramos la conexión (buena práctica)
+mysqli_close($bd);
 
 //dibuja la plantilla de la vista
 inicioCabecera("APLICACION PRIMER TRIMESTRE");
 cabecera();
 finCabecera();
 inicioCuerpo("PASO PARÁMETROS", $barraUbicacion);
-cuerpo();  //llamo a la vista
+cuerpo($fila);  //llamo a la vista
 finCuerpo();
 // **********************************************************
 
@@ -65,12 +67,14 @@ function cabecera()
 }
 
 //vista
-function cuerpo()
+function cuerpo(array $fila)
 {
 ?>
     <br><br>
+
+    
     
 <?php
-    
+    echo $fila["nombre"];
 }
 
