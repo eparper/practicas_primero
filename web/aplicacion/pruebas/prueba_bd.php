@@ -21,15 +21,15 @@ $barraUbicacion = [
 
 $usuario = getenv("MYSQL_USER"); //cogemos del .env la variable de entorno MYSQL_USER
 $contrasenia = getenv("MYSQL_PASSWORD");
-$servidor = "host.docker.internal:3307";
-//$servidor = "localhost:3307";
+$servidor = getenv("MYSQL_SERVIDOR");
 $basedatos = getenv("MYSQL_DATABASE");
 
 //Sintaxis procedimental 
 //Establece una conexión a un servidor MySQL 
-$bd = mysqli_connect($servidor, $usuario, $contrasenia, $basedatos); 
+//el arroba @ es para que no generara la salida estándar de los warnings (si hay algo mal, no salen warnings)
+$bd = @mysqli_connect($servidor, $usuario, $contrasenia, $basedatos); 
 
-if (!$bd) { //  $bd-> connect_errno connect_errno vale un valor 0 o distinto de 0
+if (!$bd || $bd->connect_errno) { //  si ha fallado o hay algún error
 
     paginaError("No se ha podido conectar a la base de datos");
     exit;
@@ -41,7 +41,18 @@ $bd->set_charset("utf8");
 //Ejecuto una sentencia SQL 
 $consulta = mysqli_query($bd, "SELECT * FROM personas"); 
 
-$fila = mysqli_fetch_assoc($consulta);
+$filas = [];
+
+while ($fila = mysqli_fetch_assoc($consulta)) {
+
+    $fila["enlace"] = "<a href=\abrir.php?id={$fila["id_persona"]}>" .
+        "<img src=\"/imagenes/24x24/ver.png\" alt=\"ver\">" .
+        "</a>";
+
+    $filas[] = $fila;
+}
+
+//$fila = mysqli_fetch_assoc($consulta);
 
 
 // Cerramos la conexión (buena práctica)
@@ -52,7 +63,7 @@ inicioCabecera("APLICACION PRIMER TRIMESTRE");
 cabecera();
 finCabecera();
 inicioCuerpo("PASO PARÁMETROS", $barraUbicacion);
-cuerpo($fila);  //llamo a la vista
+cuerpo($filas);  //llamo a la vista
 finCuerpo();
 // **********************************************************
 
@@ -67,14 +78,33 @@ function cabecera()
 }
 
 //vista
-function cuerpo(array $fila)
+function cuerpo(array $filas)
 {
 ?>
     <br><br>
 
+    <table>
+        <thead>
+            <tr>
+                <th>nombre</th>
+                <th>operaciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php 
+            foreach($filas as $fila) {
+                echo "<tr>";
+                echo "<td>{$fila["nombre"]}</td>";
+                echo "<td>{$fila["enlace"]}</td>";
+                echo "</tr>".PHP_EOL;
+            }
+            
+            ?>
+        </tbody>
+    </table>
     
     
 <?php
-    echo $fila["nombre"];
+    
 }
 
